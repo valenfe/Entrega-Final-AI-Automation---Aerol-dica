@@ -1,0 +1,385 @@
+{
+  "name": "Notificación de Disponibilidad",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "14cf3ddc-adfe-42e6-bf81-38c25752f89e",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1p4jb_51hPrO4guyQNJvh801okdjJHceZrSxPxaOFO_Q",
+          "mode": "list",
+          "cachedResultName": "Datos Aerolúdica",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p4jb_51hPrO4guyQNJvh801okdjJHceZrSxPxaOFO_Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Stock",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p4jb_51hPrO4guyQNJvh801okdjJHceZrSxPxaOFO_Q/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "producto",
+              "lookupValue": "={{ $json.producto }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d989d11d-3b9f-4983-8c37-a0f277e15cfd",
+      "name": "Buscar Stock",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VQGnSAKpmJi8iJ6s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1p4jb_51hPrO4guyQNJvh801okdjJHceZrSxPxaOFO_Q",
+          "mode": "list",
+          "cachedResultName": "Datos Aerolúdica",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p4jb_51hPrO4guyQNJvh801okdjJHceZrSxPxaOFO_Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 926138949,
+          "mode": "list",
+          "cachedResultName": "Consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p4jb_51hPrO4guyQNJvh801okdjJHceZrSxPxaOFO_Q/edit#gid=926138949"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "estado",
+              "lookupValue": "en espera"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "127e7e90-d900-476a-8062-bfe79993fef5",
+      "name": "Consultas en Espera",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VQGnSAKpmJi8iJ6s",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "cf94bac3-a1b9-40f6-b803-bfa31e9652b1",
+              "leftValue": "={{ $json.stock_bolsas_o_unidades }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "babf454d-773f-471f-8598-829cdb2a5924",
+      "name": "¿Volvió el Stock?"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Consultas en Espera').item.json.email }}",
+        "subject": "¡Volvió el stock en Aerolúdica!",
+        "message": "=Hola {{ $('Consultas en Espera').item.json.nombre }}, ya tenemos disponible {{ $('Consultas en Espera').item.json.producto }}.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "e9d3f219-f847-412d-988e-3f84fa23a9d9",
+      "name": "Send a message",
+      "webhookId": "518b15fb-59ac-4aed-96a1-f077282f0428",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NTAAviTNIj4g4J1K",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1p4jb_51hPrO4guyQNJvh801okdjJHceZrSxPxaOFO_Q",
+          "mode": "list",
+          "cachedResultName": "Datos Aerolúdica",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p4jb_51hPrO4guyQNJvh801okdjJHceZrSxPxaOFO_Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 926138949,
+          "mode": "list",
+          "cachedResultName": "Consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1p4jb_51hPrO4guyQNJvh801okdjJHceZrSxPxaOFO_Q/edit#gid=926138949"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "estado": "notificado",
+            "row_number": "={{ $('Consultas en Espera').item.json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "producto",
+              "displayName": "producto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "consulta",
+              "displayName": "consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "respuesta",
+              "displayName": "respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "pide_aviso",
+              "displayName": "pide_aviso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "accion",
+              "displayName": "accion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "c94df32a-8966-466c-afb7-47ba8ed3e09e",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VQGnSAKpmJi8iJ6s",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Consultas en Espera",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultas en Espera": {
+      "main": [
+        [
+          {
+            "node": "Buscar Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Stock": {
+      "main": [
+        [
+          {
+            "node": "¿Volvió el Stock?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Volvió el Stock?": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "0SLxHCTvYzWjd9pn",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "2e000064-7163-42a2-b8a3-03dc05891f09",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa35cf1c2820dfb38c2212c109e63a9c231d15370706320744d198c7c199696d"
+  },
+  "nodeGroups": [],
+  "id": "Wrs1hSOteJ7ZPSn4",
+  "tags": []
+}

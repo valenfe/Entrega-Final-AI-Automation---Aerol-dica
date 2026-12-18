@@ -1,0 +1,67 @@
+{
+  "name": "Control de Errores",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "74065bbc-543e-4694-b4ea-70f5141d2531",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "valefrones@gmail.com",
+        "subject": "=Aerolúdica - Error en el workflow {{ $json.workflow.name }}",
+        "emailType": "text",
+        "message": "=Un workflow de Aerolúdica falló. Revisen la consulta en forma manual.  Workflow: {{ $json.workflow.name }} Nodo que falló: {{ $json.execution.lastNodeExecuted }} Error: {{ $json.execution.error.message }} Ver la ejecución: {{ $json.execution.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "da544094-a3c2-4a16-8855-d5e86d31c66c",
+      "name": "Send a message",
+      "webhookId": "9be3ca79-dfb2-4cde-8d6a-13b26bc4ef6b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NTAAviTNIj4g4J1K",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ad1d33f6-dacf-424e-a374-73352406c8da",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa35cf1c2820dfb38c2212c109e63a9c231d15370706320744d198c7c199696d"
+  },
+  "nodeGroups": [],
+  "id": "0SLxHCTvYzWjd9pn",
+  "tags": []
+}

@@ -1,0 +1,131 @@
+{
+  "name": "Carga de la Guía de Atención al Cliente (RAG)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Cargar Guía de Atención al Cliente",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Guía",
+              "fieldType": "file",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c6c43bf9-51b2-44a0-82d9-0298969aef96",
+      "name": "On form submission",
+      "webhookId": "642dac83-4473-498a-ad55-86d470bb88cb"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "guia_aeroludica"
+        },
+        "clearStore": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "87f267db-2901-4dd1-addf-5816e31398ee",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        208
+      ],
+      "id": "838451d1-26fe-4d9d-8852-98cb0bc78f44",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        208
+      ],
+      "id": "0cfd097a-e4fb-473f-8c41-071747444a01",
+      "name": "Default Data Loader"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "73c11c45-5690-44fd-a409-3c0532e5b88e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fa35cf1c2820dfb38c2212c109e63a9c231d15370706320744d198c7c199696d"
+  },
+  "nodeGroups": [],
+  "id": "lvZUfQ3rBPE0btF3",
+  "tags": []
+}
